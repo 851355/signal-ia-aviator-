@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>IA Pro Predictor - Aviator</title>
+    
+    <style>
+        :root {
+            --bg-dark: #050608;
+            --accent: #bd66ff;
+            --green: #00ff88;
+            --blue: #00d2ff;
+            --purple: #bd66ff;
+            --pink: #ff0080;
+            --yellow: #ffcc00;
+        }
+
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            color: white;
+            transition: background 1s ease;
+        }
+
+        /* Barra de Status */
+        .status-bar {
+            background: #000;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            border-bottom: 1px solid #1a1a1a;
+            color: #aaa;
+            z-index: 101;
+            text-transform: uppercase;
+        }
+
+        /* Painel de Controle */
+        .header {
+            background: linear-gradient(180deg, #0a0c10 0%, #050608 100%);
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .info-extras {
+            display: flex;
+            gap: 20px;
+            font-size: 11px;
+            color: #666;
+        }
+
+        #conf-val { color: var(--yellow); font-weight: bold; }
+
+        .signal-card {
+            border: 2px solid var(--accent);
+            padding: 15px 35px;
+            border-radius: 15px;
+            background: rgba(0,0,0,0.8);
+            box-shadow: 0 0 20px var(--accent);
+            transition: all 0.5s ease;
+            min-width: 280px;
+        }
+
+        #signal-text { 
+            font-size: 20px; 
+            font-weight: 800; 
+            text-align: center;
+        }
+
+        .webview-container { 
+            flex: 1; 
+            position: relative; 
+        }
+
+        iframe { 
+            width: 100%; 
+            height: 100%; 
+            border: none; 
+        }
+
+        /* Barra de Progresso */
+        .progress-container { 
+            position: absolute; 
+            bottom: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 5px; 
+            background: rgba(255,255,255,0.1); 
+        }
+
+        #progress-bar { 
+            height: 100%; 
+            width: 0%; 
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        /* Classes de Cores Dinâmicas */
+        .color-azul { --accent: var(--blue); }
+        .color-roxo { --accent: var(--purple); }
+        .color-rosa { --accent: var(--pink); }
+
+        .ia-tag {
+            font-size: 10px;
+            background: var(--accent);
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        /* Overlay de Mensagem (Bolha) */
+        #login-overlay {
+            position: absolute; 
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); 
+            display: none; 
+            align-items: center;
+            justify-content: center; 
+            z-index: 200; 
+            backdrop-filter: blur(8px);
+        }
+
+        .login-bubble {
+            background: #151921; 
+            border: 2px solid var(--yellow);
+            padding: 30px; 
+            border-radius: 20px; 
+            text-align: center;
+            max-width: 320px;
+            box-shadow: 0 0 50px rgba(255, 204, 0, 0.2);
+        }
+
+        .login-bubble p {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #fff;
+        }
+
+        .btn-pulsing {
+            display: block; 
+            background: var(--green); 
+            color: #000;
+            text-decoration: none; 
+            font-weight: 800; 
+            padding: 16px;
+            border-radius: 12px; 
+            text-transform: uppercase; 
+            font-size: 13px;
+            margin-top: 20px;
+            animation: pulse-animation 1.5s infinite;
+        }
+
+        @keyframes pulse-animation {
+            0% { transform: scale(0.98); box-shadow: 0 0 0 0 rgba(0, 255, 136, 0.4); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(0, 255, 136, 0); }
+            100% { transform: scale(0.98); }
+        }
+    </style>
+</head>
+<body class="color-roxo">
+
+    <div class="status-bar">
+        <span>● IA ANALISANDO</span>
+        <span>ONLINE: <span id="online-count">615</span></span>
+    </div>
+
+    <div class="header">
+        <div class="info-extras">
+            <div class="info-item">ESTABILIDADE: <b style="color:var(--green)">ALTA</b></div>
+            <div class="info-item">CONFIANÇA: <span id="conf-val">--%</span></div>
+        </div>
+
+        <div class="signal-card" id="card">
+            <div id="signal-text">CONECTANDO...</div>
+        </div>
+
+        <div class="ia-tag" id="tag-cor">SISTEMA ATIVO</div>
+
+        <div class="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+    </div>
+
+    <div class="webview-container">
+        <iframe src="https://cutt.ly/XrDxcDlO"></iframe>
+
+        <div id="login-overlay">
+            <div class="login-bubble">
+                <p>
+                    <strong style="color:var(--yellow); font-size: 16px;">ATENÇÃO USUÁRIO</strong><br><br>
+                    Se você <strong>não consegue fazer login</strong> através desta janela, clique no botão abaixo para abrir e entrar diretamente pelo seu navegador oficial.
+                </p>
+                <a href="https://cutt.ly/XrDxcDlO" target="_blank" class="btn-pulsing">ENTRAR PELO NAVEGADOR</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let lastColor = "";
+
+        // Mostrar a bolha após 40 segundos
+        setTimeout(() => {
+            document.getElementById('login-overlay').style.display = 'flex';
+        }, 40000);
+
+        function startSignalLoop() {
+            const statusText = document.getElementById('signal-text');
+            const confText = document.getElementById('conf-val');
+            const tag = document.getElementById('tag-cor');
+            
+            const colors = ['azul', 'roxo', 'rosa'];
+            let availableColors = colors.filter(c => c !== lastColor);
+            let type = availableColors[Math.floor(Math.random() * availableColors.length)];
+            lastColor = type;
+
+            let conf = (Math.random() * (80 - 50) + 50).toFixed(1);
+            confText.innerText = conf + "%";
+
+            let label;
+            const duration = 60000; 
+
+            if (type === 'rosa') { 
+                label = 'POSSÍVEL ROSA 🌹'; 
+                document.body.className = 'color-rosa'; 
+                tag.innerText = "ENTRADA CONFIRMADA ✅";
+                tag.style.background = "var(--green)";
+            } 
+            else if (type === 'roxo') { 
+                label = 'POSSÍVEL ROXO 💜'; 
+                document.body.className = 'color-roxo'; 
+                tag.innerText = "ENTRADA SEGURA ✅";
+                tag.style.background = "var(--green)";
+            } 
+            else { 
+                label = 'POSSÍVEL AZUL 💙'; 
+                document.body.className = 'color-azul'; 
+                tag.innerText = "AGUARDAR PRÓXIMO ⚠️";
+                tag.style.background = "var(--blue)";
+            }
+
+            statusText.innerHTML = `<span style="color:var(--accent)">${label}</span>`;
+            animateBar(duration, startSignalLoop);
+        }
+
+        function animateBar(ms, callback) {
+            const bar = document.getElementById('progress-bar');
+            let start = Date.now();
+            
+            function frame() {
+                let elapsed = Date.now() - start;
+                let progress = Math.max(0, 100 - (elapsed / ms * 100));
+                bar.style.width = progress + "%";
+                
+                if (elapsed < ms) {
+                    requestAnimationFrame(frame);
+                } else {
+                    bar.style.width = "0%";
+                    callback();
+                }
+            }
+            requestAnimationFrame(frame);
+        }
+
+        setInterval(() => {
+            document.getElementById('online-count').innerText = Math.floor(Math.random() * 25 + 600);
+        }, 5000);
+
+        window.onload = () => {
+            setTimeout(startSignalLoop, 1000);
+        };
+    </script>
+</body>
+</html>
